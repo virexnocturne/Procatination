@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Quiet Collapse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1814;
+    --paper: #f4f0e8;
+    --muted: #9a9488;
+    --faint: #d4cfc3;
+    --accent: #6b5e4e;
+    --red: #8b3a3a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 300;
+    line-height: 1.9;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 4rem 2rem;
+    position: relative;
+  }
+
+  .hero-inner { max-width: 640px; text-align: center; }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.3s forwards;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.6s forwards;
+  }
+
+  h1 em { font-style: italic; color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 auto 3rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.9s forwards;
+  }
+
+  .scroll-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
+    opacity: 0;
+    animation: fadeUp 1.2s ease 1.4s forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: var(--faint);
+  }
+
+  .thesis {
+    padding: 8rem 2rem;
+    background: var(--ink);
+    color: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .thesis::before {
+    content: '"';
+    position: absolute;
+    top: -2rem;
+    left: -1rem;
+    font-size: 30rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    pointer-events: none;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .thesis-inner { max-width: 740px; margin: 0 auto; }
+
+  .thesis h2 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.25;
+    margin-bottom: 2rem;
+  }
+
+  .thesis h2 em { font-style: italic; color: #c4b8a8; }
+
+  .thesis p { font-size: 1.1rem; color: #8a8278; max-width: 540px; }
+
+  .fragments { padding: 6rem 2rem; max-width: 900px; margin: 0 auto; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 3rem;
+  }
+
+  .fragment-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--faint);
+    border-left: 1px solid var(--faint);
+  }
+
+  .fragment {
+    padding: 3rem 2.5rem;
+    border-right: 1px solid var(--faint);
+    border-bottom: 1px solid var(--faint);
+    transition: background 0.4s ease;
+  }
+
+  .fragment:hover { background: rgba(107, 94, 78, 0.04); }
+
+  .fragment-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--faint);
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .fragment h3 {
+    font-size: 1.5rem;
+    font-weight: 300;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  .fragment h3 em { font-style: italic; color: var(--accent); }
+
+  .fragment p { font-size: 0.95rem; color: var(--muted); line-height: 1.8; }
+
+  .timeline { padding: 6rem 2rem; background: #f0ebe1; }
+
+  .timeline-inner { max-width: 640px; margin: 0 auto; }
+
+  .timeline h2 {
+    font-size: 2.5rem;
+    font-weight: 300;
+    margin-bottom: 4rem;
+    line-height: 1.2;
+  }
+
+  .time-entry {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+    align-items: start;
+  }
+
+  .time-stamp {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--faint);
+    letter-spacing: 0.1em;
+    padding-top: 0.3rem;
+    text-align: right;
+  }
+
+  .time-text {
+    font-size: 1rem;
+    color: var(--muted);
+    border-left: 1px solid var(--faint);
+    padding-left: 2rem;
+    line-height: 1.8;
+    position: relative;
+  }
+
+  .time-text::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 0.55rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+
+  .time-text.active { color: var(--ink); }
+  .time-text.active::before { background: var(--red); }
+
+  .pullquote-section {
+    padding: 8rem 2rem;
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .pullquote-section blockquote {
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .pullquote-section cite {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-style: normal;
+  }
+
+  .anatomy { padding: 6rem 2rem; max-width: 900px; margin: 0 auto; }
+
+  .anatomy h2 { font-size: 2.5rem; font-weight: 300; margin-bottom: 1rem; line-height: 1.2; }
+
+  .anatomy > p { color: var(--muted); font-size: 1rem; max-width: 520px; margin-bottom: 4rem; }
+
+  .anatomy-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem 4rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--faint);
+    align-items: start;
+  }
+
+  .anatomy-row:last-child { border-bottom: 1px solid var(--faint); }
+
+  .anatomy-title { font-size: 1.1rem; line-height: 1.4; }
+  .anatomy-title em { font-style: italic; color: var(--accent); }
+
+  .anatomy-desc { font-size: 0.95rem; color: var(--muted); line-height: 1.85; }
+
+  .anatomy-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--faint);
+    display: block;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.15em;
+  }
+
+  .thesis2 { padding: 8rem 2rem; background: #2a2520; color: var(--paper); }
+  .thesis2-inner { max-width: 680px; margin: 0 auto; }
+
+  .thesis2 h2 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.3;
+    margin-bottom: 2rem;
+    color: #e8e0d4;
+  }
+
+  .thesis2 h2 em { font-style: italic; color: #b8a898; }
+  .thesis2 p { color: #7a7268; font-size: 1.05rem; line-height: 1.9; max-width: 520px; }
+
+  .loop-section { padding: 6rem 2rem; max-width: 700px; margin: 0 auto; }
+
+  .loop-section h2 { font-size: 2rem; font-weight: 300; margin-bottom: 3rem; color: var(--muted); }
+
+  .loop-step {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--faint);
+    align-items: start;
+  }
+
+  .loop-step:first-child { border-top: 1px solid var(--faint); }
+
+  .loop-arrow { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--faint); padding-top: 0.2rem; }
+
+  .loop-text strong { display: block; font-size: 1.05rem; font-weight: 400; margin-bottom: 0.3rem; color: var(--ink); }
+  .loop-text span { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+  .finale {
+    min-height: 80vh;
+    display: grid;
+    place-items: center;
+    padding: 6rem 2rem;
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+  }
+
+  .finale-inner { max-width: 560px; }
+
+  .finale h2 {
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 2rem;
+    color: #e0d8cc;
+  }
+
+  .finale h2 em { font-style: italic; color: #7a7060; }
+
+  .finale p { font-size: 1rem; color: #5a544e; line-height: 1.9; margin-bottom: 1rem; }
+
+  .finale .mono-footer {
+    margin-top: 4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #3a3530;
+  }
+
+  .divider { max-width: 900px; margin: 0 auto; padding: 0 2rem; border: none; border-top: 1px solid var(--faint); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .reveal.visible { opacity: 1; transform: none; }
+
+  .stagger > * {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .stagger.visible > *:nth-child(1) { opacity: 1; transform: none; transition-delay: 0s; }
+  .stagger.visible > *:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.12s; }
+  .stagger.visible > *:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.24s; }
+  .stagger.visible > *:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.36s; }
+  .stagger.visible > *:nth-child(5) { opacity: 1; transform: none; transition-delay: 0.48s; }
+  .stagger.visible > *:nth-child(6) { opacity: 1; transform: none; transition-delay: 0.60s; }
+  .stagger.visible > *:nth-child(7) { opacity: 1; transform: none; transition-delay: 0.72s; }
+
+  @media (max-width: 700px) {
+    .fragment-grid { grid-template-columns: 1fr; }
+    .anatomy-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .time-entry { grid-template-columns: 55px 1fr; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">A meditation on inaction</p>
+    <h1>The Quiet<br><em>Collapse</em></h1>
+    <p class="hero-sub">On the philosophy of procrastination — not as a flaw to fix, but as a condition to understand.</p>
+    <div class="scroll-hint">read slowly</div>
+  </div>
+</section>
+
+<section class="thesis">
+  <div class="thesis-inner">
+    <h2 class="reveal">Procrastination is not laziness.<br><em>It is a form of grieving</em> —<br>for the self you expected to be.</h2>
+    <p class="reveal">You imagined yourself at the desk, working. The imagined version started hours ago. The real version is still here, watching the light change on the wall.</p>
+  </div>
+</section>
+
+<section class="fragments">
+  <p class="section-label">Fragments</p>
+  <div class="fragment-grid stagger">
+    <div class="fragment">
+      <span class="fragment-num">01</span>
+      <h3>The <em>gap</em></h3>
+      <p>Between knowing what must be done and doing it lives an entire life. Most of it is spent in that gap.</p>
+    </div>
+    <div class="fragment">
+      <span class="fragment-num">02</span>
+      <h3>The <em>permission</em></h3>
+      <p>You are waiting for permission that will never come. There is no authority. There is only the waiting.</p>
+    </div>
+    <div class="fragment">
+      <span class="fragment-num">03</span>
+      <h3>The <em>weight</em></h3>
+      <p>The undone thing does not stay still. It grows heavier the longer it sits. You can feel it while you sleep.</p>
+    </div>
+    <div class="fragment">
+      <span class="fragment-num">04</span>
+      <h3>The <em>substitute</em></h3>
+      <p>You find other things to do. Useful things. Almost-the-thing things. The substitutes are always perfectly chosen to feel like progress.</p>
+    </div>
+    <div class="fragment">
+      <span class="fragment-num">05</span>
+      <h3>The <em>clarity</em></h3>
+      <p>At 11pm, when it is almost too late, you see everything clearly. The clarity itself becomes another form of torture.</p>
+    </div>
+    <div class="fragment">
+      <span class="fragment-num">06</span>
+      <h3>The <em>silence</em></h3>
+      <p>There are hours in the middle of a procrastinated day that contain a particular silence. Not peaceful. Just empty.</p>
+    </div>
+  </div>
+</section>
+
+<section class="timeline">
+  <div class="timeline-inner">
+    <h2 class="reveal">A day<br>that went<br><em>nowhere</em></h2>
+    <div class="stagger">
+      <div class="time-entry">
+        <span class="time-stamp">08:14</span>
+        <div class="time-text">Woke up knowing exactly what needed to be done. Lay still for another twenty minutes constructing the ideal sequence of tasks.</div>
+      </div>
+      <div class="time-entry">
+        <span class="time-stamp">09:30</span>
+        <div class="time-text">Made tea. Decided that starting after tea was reasonable. The tea was good.</div>
+      </div>
+      <div class="time-entry">
+        <span class="time-stamp">10:00</span>
+        <div class="time-text">Opened the document. Read the first line three times. Closed it. Read something unrelated for forty minutes.</div>
+      </div>
+      <div class="time-entry">
+        <span class="time-stamp">11:45</span>
+        <div class="time-text">Cleaned the room. The cleanest it has been in weeks. The task remained untouched.</div>
+      </div>
+      <div class="time-entry">
+        <span class="time-stamp">14:00</span>
+        <div class="time-text">Decided that afternoons were for working, not mornings. Felt briefly optimistic. Ate lunch slowly.</div>
+      </div>
+      <div class="time-entry">
+        <span class="time-stamp">16:30</span>
+        <div class="time-text">Entered the specific despair of mid-afternoon. Lay on the floor. Stared at nothing in particular.</div>
+      </div>
+      <div class="time-entry">
+        <span class="time-stamp">18:00</span>
+        <div class="time-text active">Decided that tomorrow would be different. Felt the familiar weight of that decision. Believed it anyway.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pullquote-section">
+  <blockquote class="reveal">"The task you avoid is never about the task. It is about who you fear you are when you do it badly."</blockquote>
+  <cite>on resistance</cite>
+</section>
+
+<hr class="divider">
+
+<section class="anatomy">
+  <h2 class="reveal">The anatomy<br>of avoidance</h2>
+  <p class="reveal">Each delay has a structure. It follows logic. Understanding it does not cure it.</p>
+
+  <div class="stagger">
+    <div class="anatomy-row">
+      <div>
+        <span class="anatomy-num">Stage I</span>
+        <div class="anatomy-title">The <em>approach</em></div>
+      </div>
+      <p class="anatomy-desc">You circle the task. You read about it. You make notes about beginning. You arrange your environment. You prepare to prepare. This stage can last days and feels entirely productive.</p>
+    </div>
+    <div class="anatomy-row">
+      <div>
+        <span class="anatomy-num">Stage II</span>
+        <div class="anatomy-title">The <em>threshold</em></div>
+      </div>
+      <p class="anatomy-desc">The moment just before starting — held for hours. The task is technically open in front of you. You are technically there. Something invisible holds you just short of the first real movement.</p>
+    </div>
+    <div class="anatomy-row">
+      <div>
+        <span class="anatomy-num">Stage III</span>
+        <div class="anatomy-title">The <em>dissipation</em></div>
+      </div>
+      <p class="anatomy-desc">The energy disperses into minor urgencies. An email. A glass of water. A thought that requires immediate examination. Each small thing is innocent. The sum of them is the day.</p>
+    </div>
+    <div class="anatomy-row">
+      <div>
+        <span class="anatomy-num">Stage IV</span>
+        <div class="anatomy-title">The <em>reckoning</em></div>
+      </div>
+      <p class="anatomy-desc">Evening arrives with perfect clarity. The day's waste is visible all at once. The task has not moved. You have. You are slightly smaller than you were this morning.</p>
+    </div>
+    <div class="anatomy-row">
+      <div>
+        <span class="anatomy-num">Stage V</span>
+        <div class="anatomy-title">The <em>resolution</em></div>
+      </div>
+      <p class="anatomy-desc">You resolve, with complete sincerity, to begin tomorrow. This resolution is the most honest thing you have felt all day. It will last until morning.</p>
+    </div>
+  </div>
+</section>
+
+<section class="thesis2">
+  <div class="thesis2-inner">
+    <h2 class="reveal">Perhaps the accumulation of <em>almost-started</em> things is itself a kind of autobiography.</h2>
+    <p class="reveal">Every abandoned morning. Every 11pm clarity. Every resolution made alone in the dark. They say more about you than whatever you eventually finished.</p>
+  </div>
+</section>
+
+<section class="loop-section">
+  <h2 class="reveal">The loop</h2>
+  <div class="stagger">
+    <div class="loop-step">
+      <span class="loop-arrow">→</span>
+      <div class="loop-text">
+        <strong>The task appears</strong>
+        <span>It is real. It matters. You know exactly what it requires.</span>
+      </div>
+    </div>
+    <div class="loop-step">
+      <span class="loop-arrow">→</span>
+      <div class="loop-text">
+        <strong>You feel the weight of starting</strong>
+        <span>Not the work itself — just the beginning. The first word. The first real commitment to being the person who does this.</span>
+      </div>
+    </div>
+    <div class="loop-step">
+      <span class="loop-arrow">→</span>
+      <div class="loop-text">
+        <strong>You defer</strong>
+        <span>With excellent reasons. The reasons are almost always true.</span>
+      </div>
+    </div>
+    <div class="loop-step">
+      <span class="loop-arrow">→</span>
+      <div class="loop-text">
+        <strong>You carry the weight of not having started</strong>
+        <span>This is heavier than the work would have been. It has no end time. It follows you into other rooms.</span>
+      </div>
+    </div>
+    <div class="loop-step">
+      <span class="loop-arrow">→</span>
+      <div class="loop-text">
+        <strong>The task re-appears, heavier</strong>
+        <span>It is still real. It still matters. You are now also carrying yesterday.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pullquote-section">
+  <blockquote class="reveal">"To procrastinate is to be in an argument with time — and to lose, quietly, every single day."</blockquote>
+  <cite>on accumulation</cite>
+</section>
+
+<section class="finale">
+  <div class="finale-inner">
+    <h2 class="reveal">There is no<br><em>cure</em><br>at the end of this.</h2>
+    <p class="reveal">This is not a guide. There are no steps here, no framework, no system that will resolve the thing that keeps you sitting still when you need to move.</p>
+    <p class="reveal">The procrastinator already knows everything a productivity article can teach. That is not what is happening.</p>
+    <p class="reveal">What is happening is older and quieter. Something between fear and grief and the strange comfort of the not-yet — where potential remains intact and failure is still only theoretical.</p>
+    <p class="reveal">You are still here. The task is still there. That is all.</p>
+    <div class="mono-footer reveal">The Quiet Collapse &mdash; a meditation on inaction</div>
+  </div>
+</section>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .stagger').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
